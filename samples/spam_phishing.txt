@@ -1,0 +1,19 @@
+Subject: SECURITY ALERT: Your account has been compromised
+
+Dear valued customer,
+
+We have detected suspicious login activity on your account from an
+unrecognized device. For your protection, your account has been
+temporarily suspended.
+
+To restore access immediately, please verify your identity by clicking
+the secure link below and entering your login credentials, password, and
+security questions:
+
+    https://account-verification-portal.example/verify
+
+Failure to verify within 12 hours will result in permanent account
+closure. This is an automated security notice - do not reply.
+
+Thank you,
+Account Security Team

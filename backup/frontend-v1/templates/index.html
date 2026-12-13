@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spam Email Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Spam Email Detector</h1>
+      <p class="subtitle">
+        TF-IDF weighted Multinomial Naive Bayes trained on ~15.5K labelled
+        emails (Enron + UCI SMS). Hand-coded, no scikit-learn.
+      </p>
+    </header>
+
+    <section class="card">
+      <label for="email">Email body</label>
+      <textarea id="email" rows="10" placeholder="Paste an email here..."></textarea>
+
+      <div class="controls">
+        <label class="slider-label">
+          Spam threshold: <span id="threshold-value">0.50</span>
+          <input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+        </label>
+        <button id="classify-btn" type="button">Classify</button>
+      </div>
+
+      <p class="hint">
+        Higher threshold &rarr; fewer false positives (more emails classified as ham).
+      </p>
+    </section>
+
+    <section id="result" class="card result hidden">
+      <div id="verdict" class="verdict"></div>
+      <div class="probs">
+        <div class="prob-row">
+          <span class="prob-label">P(spam)</span>
+          <div class="bar"><div id="bar-spam" class="bar-fill bar-spam"></div></div>
+          <span id="p-spam" class="prob-value">0.0000</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-label">P(ham)</span>
+          <div class="bar"><div id="bar-ham" class="bar-fill bar-ham"></div></div>
+          <span id="p-ham" class="prob-value">0.0000</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="examples">
+      <h2>Examples</h2>
+      <ul id="examples-list">
+        <li><button type="button" class="example">Win a FREE iPhone now! Click here to claim your prize!</button></li>
+        <li><button type="button" class="example">Hey, are we still on for lunch tomorrow at noon?</button></li>
+        <li><button type="button" class="example">URGENT: your account has been compromised, click the link to verify</button></li>
+        <li><button type="button" class="example">Please review the attached quarterly report and send feedback by Friday.</button></li>
+        <li><button type="button" class="example">Cheap viagra, cialis, no prescription needed, buy now from our online pharmacy</button></li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

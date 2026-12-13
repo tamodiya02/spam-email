@@ -1,0 +1,14 @@
+# Runtime dependencies for the spam-email project.
+#
+# The Naive Bayes algorithm itself is written from scratch -- no scikit-learn.
+# numpy is used for the dense per-class log-probability arrays so fit/predict
+# are vectorized; pandas is used in normalize.py to merge and dedupe the raw
+# CSVs.
+#
+# Install:
+#   pip install -r requirements.txt
+
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.10
+flask>=3.0

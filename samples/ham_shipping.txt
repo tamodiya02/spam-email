@@ -1,0 +1,14 @@
+Hi,
+
+Your order #A2841-7739 has shipped and is on its way. Expected delivery is
+Thursday, November 14. You can track the shipment using the tracking
+number below:
+
+Tracking number: 1Z999AA10123456784
+Carrier: UPS
+
+If no one is home at the time of delivery, the package will be left with a
+neighbor or held at the local depot for pickup. Please reach out to
+support at help@example.com if you have any questions.
+
+Thanks for your order.

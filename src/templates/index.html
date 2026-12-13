@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spam Email Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <div>
+        <h1>Spam Email Detector</h1>
+        <p class="subtitle">TF-IDF weighted Naive Bayes</p>
+      </div>
+      <div class="top-actions">
+        <a class="link-btn" href="/metrics" target="_blank">Metrics &rarr;</a>
+        <button id="theme-toggle" type="button" class="icon-btn" title="Toggle dark mode">
+          <span class="theme-light">&#9788;</span><span class="theme-dark">&#9790;</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="classify" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13l2 2 4-4"/></svg>
+        <span>Classify</span>
+      </button>
+      <button class="tab" data-tab="batch" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Batch</span>
+      </button>
+      <button class="tab" data-tab="topwords" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>Top Words</span>
+      </button>
+      <button class="tab" data-tab="history" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><path d="M12 7v5l4 2"/></svg>
+        <span>History</span>
+      </button>
+    </nav>
+
+    <!-- ====== Classify tab ====== -->
+    <section class="tab-panel active" data-panel="classify">
+      <section class="card">
+        <label for="email">Email body</label>
+        <textarea id="email" rows="10" placeholder="Paste an email here..."></textarea>
+
+        <div class="controls">
+          <label class="slider-label">
+            Spam threshold: <span id="threshold-value">0.50</span>
+            <input id="threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="live-classify"> Live classify (as you type)
+          </label>
+          <button id="classify-btn" type="button">Classify</button>
+          <button id="copy-link-btn" type="button" class="ghost">Copy link</button>
+        </div>
+        <p class="hint">
+          Higher threshold &rarr; fewer false positives (more emails classified as ham).
+          Cmd/Ctrl+Enter to classify.
+        </p>
+      </section>
+
+      <section id="result" class="card result hidden">
+        <div id="verdict" class="verdict"></div>
+
+        <div class="probs">
+          <div class="prob-row">
+            <span class="prob-label">P(spam)</span>
+            <div class="bar"><div id="bar-spam" class="bar-fill bar-spam"></div></div>
+            <span id="p-spam" class="prob-value">0.0000</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">P(ham)</span>
+            <div class="bar"><div id="bar-ham" class="bar-fill bar-ham"></div></div>
+            <span id="p-ham" class="prob-value">0.0000</span>
+          </div>
+        </div>
+
+        <div class="sparkline-wrap">
+          <div class="sparkline-caption">Verdict across thresholds 0.05 &rarr; 0.95</div>
+          <div id="sparkline" class="sparkline"></div>
+        </div>
+
+        <div class="vocab-line">
+          <span id="vocab-stats"></span>
+          <span id="oov-sample" class="muted"></span>
+        </div>
+      </section>
+
+      <section id="highlight-card" class="card hidden">
+        <h2>Highlighted tokens</h2>
+        <p class="hint">Red = pushes toward SPAM, green = pushes toward HAM. Opacity scales with strength.</p>
+        <div id="highlighted-text" class="highlighted"></div>
+      </section>
+
+      <section class="examples">
+        <h2>Examples</h2>
+        <div class="example-groups">
+          <div class="example-group spam">
+            <div class="example-group-header">
+              <span class="dot"></span>
+              <h3>Clearly spam</h3>
+              <span class="example-group-note">P(spam) &ge; 0.99</span>
+            </div>
+            <ul>
+              <li><button type="button" class="example">Win a FREE iPhone now! Click here to claim your prize!</button></li>
+              <li><button type="button" class="example">Cheap viagra, cialis, no prescription needed, buy now from our online pharmacy</button></li>
+              <li><button type="button" class="example">URGENT: your account has been compromised, click the link to verify</button></li>
+              <li><button type="button" class="example">MAKE MONEY FAST! Work from home and earn $5000 per week. No experience needed.</button></li>
+            </ul>
+          </div>
+
+          <div class="example-group ham">
+            <div class="example-group-header">
+              <span class="dot"></span>
+              <h3>Clearly ham</h3>
+              <span class="example-group-note">P(spam) &le; 0.01</span>
+            </div>
+            <ul>
+              <li><button type="button" class="example">Hey, are we still on for lunch tomorrow at noon?</button></li>
+              <li><button type="button" class="example">Please review the attached quarterly report and send feedback by Friday.</button></li>
+              <li><button type="button" class="example">Team lunch next Friday at 12:30 &mdash; I've booked a table at the new Thai place downtown.</button></li>
+              <li><button type="button" class="example">Mom, the flight lands at 6:45pm. Can you pick me up from terminal 2?</button></li>
+            </ul>
+          </div>
+
+          <div class="example-group unsure">
+            <div class="example-group-header">
+              <span class="dot"></span>
+              <h3>Borderline</h3>
+              <span class="example-group-note">short, ambiguous</span>
+            </div>
+            <ul>
+              <li><button type="button" class="example">verify now</button></li>
+              <li><button type="button" class="example">final notice</button></li>
+              <li><button type="button" class="example">account update</button></li>
+              <li><button type="button" class="example">free upgrade available</button></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ====== Batch tab ====== -->
+    <section class="tab-panel" data-panel="batch">
+      <section class="card">
+        <label for="batch-input">Emails</label>
+        <textarea id="batch-input" rows="8" placeholder="Type or paste emails here..."></textarea>
+
+        <div id="uploaded-files-list" class="uploaded-files"></div>
+
+        <div class="controls">
+          <label class="slider-label">
+            Spam threshold: <span id="batch-threshold-value">0.50</span>
+            <input id="batch-threshold" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+          </label>
+          <button id="batch-btn" type="button">Classify all</button>
+        </div>
+
+        <div class="upload-row">
+          <label class="upload-label">
+            <span>Add .txt file(s):</span>
+            <input id="upload-input" type="file" accept=".txt,text/plain" multiple>
+          </label>
+        </div>
+      </section>
+
+      <section id="batch-result" class="card hidden">
+        <h2>Results (<span id="batch-count">0</span>)</h2>
+        <table class="batch-table">
+          <thead><tr><th>Verdict</th><th>P(spam)</th><th>Text</th></tr></thead>
+          <tbody id="batch-body"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ====== Top Words tab ====== -->
+    <section class="tab-panel" data-panel="topwords">
+      <section class="card">
+        <p class="hint">
+          The 30 words the trained model considers most spam-like and most ham-like <em>globally</em>.
+        </p>
+        <div class="pushers-grid">
+          <div>
+            <h2 class="pushers-heading spam">Most spam-indicative</h2>
+            <ol id="global-spam-list" class="word-list"></ol>
+          </div>
+          <div>
+            <h2 class="pushers-heading ham">Most ham-indicative</h2>
+            <ol id="global-ham-list" class="word-list"></ol>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ====== History tab ====== -->
+    <section class="tab-panel" data-panel="history">
+      <section class="card">
+        <div class="history-header">
+          <h2>Recent classifications</h2>
+          <button id="clear-history-btn" type="button" class="ghost">Clear</button>
+        </div>
+        <p class="hint">Kept in your browser's local storage &mdash; last 50 entries.</p>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
